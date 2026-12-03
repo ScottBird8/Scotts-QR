@@ -1275,11 +1275,11 @@ function renderQrList() {
       <div class="row-thumb">${q.image_url ? `<img src="${Stratum.esc(q.image_url)}">` : ''}</div>
       <div class="row-main">
         <div class="row-addr">${Stratum.esc(q.label)}</div>
-        <div class="row-meta">${Stratum.esc(q.url)}${q.dynamic ? ' &middot; short code (destination can be changed)' : ''}</div>
+        <div class="row-meta">${Stratum.esc(q.url)}</div>
       </div>
       <div class="row-actions">
         ${q.image_url ? `<a class="btn-sm" href="${Stratum.esc(q.image_url)}" download="stratum-qr-${slugify(q.label)}.png">Download</a>` : ''}
-        ${q.dynamic ? `<button class="btn-sm" data-edit-qr="${q.id}">Change destination</button>` : ''}
+        <button class="btn-sm" data-edit-qr="${q.id}">Change destination</button>
         <button class="btn-sm danger" data-delete-qr="${q.id}">Delete</button>
       </div>
     </div>`).join('');
@@ -1287,12 +1287,14 @@ function renderQrList() {
   listEl.querySelectorAll('[data-edit-qr]').forEach(btn => btn.addEventListener('click', () => editQrDestination(btn.dataset.editQr)));
 }
 
-// Short codes only: the printed code never changes, it just looks up this address
-// when scanned — so editing it here redirects every printed copy.
+// Every code: the printed code never changes; when scanned, locate.html looks
+// up this saved address (older codes too, see locate.html) — so editing it
+// here redirects every printed copy. Codes that check for a nearby listing
+// still do that first; this is where they go when no listing is nearby.
 async function editQrDestination(id) {
   const q = QR_CODES.find(x => x.id === id);
   if (!q) return;
-  const input = prompt(`Where should "${q.label}" send people?\n\nEvery printed copy of this code will follow the new address.`, q.url);
+  const input = prompt(`Where should "${q.label}" send people?\n\nEvery printed copy of this code will follow the new address. (If the code checks for a nearby listing, it still does that first; this is where it goes when no listing is nearby.)`, q.url);
   if (input === null) return;
   let url = input.trim();
   if (!url) { toast('Enter an address first'); return; }

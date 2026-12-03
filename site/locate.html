@@ -66,9 +66,13 @@
   // A code with neither gets its destination from the database (home page if that fails).
   const explicitDest = urlParams.get('dest') || urlParams.get('d');
   let dest = safeDest(explicitDest || 'index.html');
-  if (!explicitDest && scannedQrId) {
+  // Any code with a tracking id follows the destination saved in the admin's
+  // QR Codes list, so "Change destination" works for older printed codes too
+  // (their printed d=/dest= is only used if the lookup fails). A saved
+  // destination that is this scan page itself is ignored, to avoid a loop.
+  if (scannedQrId) {
     const looked = await lookupDest(scannedQrId);
-    if (looked) dest = safeDest(looked);
+    if (looked && !/\/(locate\.html|q)(\?|$)/i.test(looked)) dest = safeDest(looked);
   }
   document.getElementById('skipLink').href = dest;
   function goToFallback() { window.location.replace(dest); }
